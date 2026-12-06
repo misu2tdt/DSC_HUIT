@@ -1,0 +1,16 @@
+﻿phuong_an,dieu_kien_anh,so_anh,TP,FN,FP,TN,chua_chac,chua_chac_lo_thu_hoi,recall,precision
+A_name_only,in_chim,6,4,0,1,1,0,0,1.0,0.8
+A_name_only,mo,6,4,0,1,1,0,0,1.0,0.8
+A_name_only,nghieng,6,4,0,1,1,0,0,1.0,0.8
+A_name_only,ro,6,4,0,1,1,0,0,1.0,0.8
+A_name_only,tat_ca,24,16,0,4,4,0,0,1.0,0.8
+B_exact,in_chim,6,4,0,0,2,0,0,1.0,1.0
+B_exact,mo,6,3,1,0,2,0,0,0.75,1.0
+B_exact,nghieng,6,4,0,0,2,0,0,1.0,1.0
+B_exact,ro,6,4,0,0,2,0,0,1.0,1.0
+B_exact,tat_ca,24,15,1,0,8,0,0,0.938,1.0
+C_robust,in_chim,6,4,0,0,2,0,0,1.0,1.0
+C_robust,mo,6,3,0,0,2,1,1,1.0,1.0
+C_robust,nghieng,6,4,0,0,2,0,0,1.0,1.0
+C_robust,ro,6,4,0,0,2,0,0,1.0,1.0
+C_robust,tat_ca,24,15,0,0,8,1,1,1.0,1.0
