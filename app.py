@@ -173,7 +173,7 @@ Muốn thử ngay: `python make_demo_data.py` để sinh bộ ảnh tổng hợp
             metrics, per_image = ev.evaluate(
                 labels, recalls, ROOT / "data/images", conf_thr, use_pre, cached_reader(),
                 progress=lambda i, n, f: bar.progress(i / max(n, 1), text=f"{i}/{n} {f}"))
-            ev.save_results(metrics, per_image, ROOT / "results")
+            ev.save_results(metrics, per_image, ROOT / "results" / Path(labels_path).stem)
             st.session_state["eval"] = (metrics, per_image)
         if "eval" in st.session_state:
             metrics, per_image = st.session_state["eval"]
@@ -187,7 +187,8 @@ Muốn thử ngay: `python make_demo_data.py` để sinh bộ ảnh tổng hợp
                 st.bar_chart(overall[["FN", "FP"]], stack=False)
                 with st.expander("Chi tiết từng ảnh"):
                     st.dataframe(per_image, hide_index=True)
-                st.caption("Đã lưu results/metrics.csv và results/per_image.csv")
+                st.caption(f"Đã lưu kết quả, hình (ketqua_fn_fp.png, thongke_dieukien.png) và bảng LaTeX "
+                           f"vào results/{Path(labels_path).stem}/")
 
 st.divider()
 st.caption("⚠️ Danh sách giả lập chỉ dùng kiểm thử, không phải thông báo thu hồi thật. "

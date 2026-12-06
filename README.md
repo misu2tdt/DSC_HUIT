@@ -16,19 +16,35 @@ source .venv/bin/activate
 pip install -r requirements.txt
 ```
 
+Nên dùng **Python 3.11 hoặc 3.12**. Nếu `pip install` báo lỗi khi cài `torch`, hãy đổi sang một trong hai phiên bản này.
+
 Lần chạy OCR đầu tiên, EasyOCR tải model (khoảng 100 MB) về `~/.EasyOCR/`, nên máy cần có mạng ở lần này.
 Từ lần sau app chạy offline hoàn toàn và không gọi API ngoài nào.
 
 ## Chạy
 
 ```bash
-streamlit run app.py               # mở http://localhost:8501
-pytest                              # unit test
-python make_demo_data.py            # (tùy chọn) sinh 24 ảnh tổng hợp + data/labels_demo.csv
-python evaluate.py --labels data/labels.csv --recalls both   # xuất results/metrics.csv, results/per_image.csv
+streamlit run app.py                                   # mở http://localhost:8501
+pytest                                                 # unit test
+python scripts/check_labels.py                         # kiểm tra data/labels.csv trước khi đánh giá
+python evaluate.py --labels data/labels.csv --recalls both
+python make_demo_data.py                               # (tùy chọn) sinh 24 ảnh tổng hợp + data/labels_demo.csv
 ```
 
-Các tham số khác của `evaluate.py`: `--images-dir data/images`, `--conf 0.6`, `--preprocess`, `--out results`.
+`evaluate.py` ghi kết quả vào `results/<tên file nhãn>/` (ví dụ `results/labels/`):
+
+| File | Dùng cho báo cáo |
+|---|---|
+| `metrics.csv`, `metrics_by_condition.csv` | Bảng phương án × điều kiện ảnh (TP, FN, FP, TN, chưa chắc, recall, precision) |
+| `ketqua_table.tex` | Bảng LaTeX, dán thẳng vào báo cáo (cần `\usepackage{multirow}`) |
+| `ketqua_fn_fp.png` | Biểu đồ FN / FP / chưa chắc theo phương án |
+| `thongke_dieukien.png` | Biểu đồ số ảnh theo điều kiện chụp |
+| `ca_loi.csv` | Các ảnh có ít nhất 1 phương án sai, để chọn ví dụ phân tích lỗi |
+| `per_image.csv` | Chi tiết từng ảnh × phương án |
+
+Muốn vẽ lại hình mà không chạy lại OCR: `python -m src.report results/labels`.
+
+Các tham số khác của `evaluate.py`: `--images-dir data/images`, `--conf 0.6`, `--preprocess`, `--out <thư mục>`.
 
 ## 3 phương án đối chiếu (`src/matcher.py`)
 
@@ -59,18 +75,20 @@ ma_van_ban,ngay,ten_san_pham,nhan_hieu,so_lo,hsd,ly_do,link_goc
 
 ## Thêm ảnh có nhãn để đánh giá
 
-1. Chép ảnh vào `data/images/`. Có thể chia thư mục con.
+1. Chép ảnh chụp thật vào `data/images/real/` (định dạng .jpg/.png; ảnh HEIC của iPhone cần đổi sang .jpg).
 2. Thêm một dòng cho mỗi ảnh vào `data/labels.csv`:
 
 ```
 file_anh,ten_sp,so_lo_that,dieu_kien_anh,co_bi_thu_hoi
-a2_lo1_mo.jpg,a2 Platinum,2210269454,mo,1
-a2_lo_khac_ro.jpg,a2 Platinum,2210555123,ro,0
+real/a2_lo1_mo.jpg,a2 Platinum,2210269454,mo,1
+real/a2_lo_khac_ro.jpg,a2 Platinum,2210555123,ro,0
 ```
 
 - `file_anh` là đường dẫn tương đối tính từ `data/images/`.
 - `dieu_kien_anh` nhận một trong các giá trị `ro`, `mo`, `in_chim`, `nghieng`.
 - `co_bi_thu_hoi` = 1 khi lô đó nằm trong danh sách thu hồi đang dùng để đánh giá.
+
+3. Chạy `python scripts/check_labels.py` để bắt lỗi nhãn (thiếu ảnh, sai giá trị, `co_bi_thu_hoi=1` nhưng số lô không có trong danh sách thu hồi...).
 
 Mỗi lô nên có ảnh ở cả 4 điều kiện. Cần có cả **hộp cùng tên nhưng khác lô** để thấy phương án A báo nhầm.
 
@@ -85,6 +103,8 @@ src/extract.py      Regex tách số lô / HSD, khớp tên bằng rapidfuzz
 src/normalize.py    Chuẩn hóa chuỗi, bảng ký tự dễ nhầm
 src/matcher.py      3 phương án đối chiếu
 src/recalls.py      Đọc danh sách thu hồi thật / giả lập
+src/report.py       Xuất hình, bảng LaTeX, danh sách ca lỗi cho báo cáo
+scripts/check_labels.py  Kiểm tra file nhãn
 tests/              pytest
 ```
 
